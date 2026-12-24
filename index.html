@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>花muse卷环游中国 · 县级旅行明信片</title>
+<meta name="description" content="一只银灰猫每天乘坐不同交通工具，走遍中国 128 个县级站点，寄回一张与著名建筑的合照明信片。">
+<style>
+:root{--field:#FFF3D6;--ink:#26221A;--soft:#6B6353;--card:#FFFBF2;--brand:#FFC93C;--line:#F0E7D3;--accent:#FF7A66;--radius:24px}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"SF Pro Text",Roboto,"PingFang SC","Noto Sans SC",sans-serif;background:var(--field);color:var(--ink);line-height:1.6}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 64px}
+header{padding:28px 4px 8px}h1{font-size:34px;line-height:1.15;margin:0 0 6px;letter-spacing:-.5px}.sub{color:var(--soft);margin:0}
+.badge{display:inline-block;background:var(--brand);border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:18px 0;box-shadow:0 8px 24px rgba(120,90,20,.08)}
+.card h2{margin:0 0 12px;font-size:22px}
+.postcard img{width:100%;border-radius:18px;display:block}
+.meta{color:var(--soft);font-size:14px}.diary{font-size:17px}
+.progressbar{height:14px;background:#fff;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.progressbar i{display:block;height:100%;background:var(--brand);border-radius:999px}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-width:110px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.stat b{font-size:24px;display:block}.stat span{color:var(--soft);font-size:13px}
+#map{width:100%;height:auto;background:linear-gradient(180deg,#E1EEFB,#FFF8E8);border-radius:18px}
+.legend{font-size:13px;color:var(--soft)}
+.legs{list-style:none;padding:0;margin:0}.legs li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.legs li:last-child{border-bottom:0}.veh{font-size:22px;line-height:1.2}.legs small{color:var(--soft);display:block}
+input[type=search]{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:999px;font-size:16px;background:#fff}
+.stop{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);align-items:flex-start}
+.stop:last-child{border-bottom:0}.dot{width:14px;height:14px;border-radius:50%;margin-top:6px;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.stop .grow{flex:1}.stop small{color:var(--soft);display:block}.done{font-weight:700}
+details summary{cursor:pointer;color:var(--soft);font-size:14px}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.album figure{margin:0}.album img{width:100%;border-radius:14px;display:block}.album figcaption{font-size:13px;color:var(--soft);padding-top:4px}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 0}
+@media(max-width:520px){h1{font-size:28px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="badge">每日一张明信片</span>
+  <h1>花muse卷环游中国</h1>
+  <p class="sub">一只银灰猫背着黄色小圆球，每天换一种交通工具，走遍中国 128 个县级站点。</p>
+</header>
+
+<section class="card postcard" id="today"><h2>今日明信片</h2><div id="todayBody">正在打开明信片…</div></section>
+
+<section class="card"><h2>探索进度</h2><div id="progress"></div></section>
+
+<section class="card">
+  <h2>旅行地图与路径</h2>
+  <svg id="map" viewBox="0 0 800 560" role="img" aria-label="中国旅行路线图"></svg>
+  <p class="legend">实线 = 已走过 · 虚线 = 未来的路 · 大圆点 = 当前位置。地图为经纬度投影示意，标记位置按真实坐标绘制。</p>
+</section>
+
+<section class="card"><h2 id="legsTitle">交通换乘链</h2><ul class="legs" id="legs"></ul></section>
+
+<section class="card"><h2>明信片相册</h2><div class="album" id="album"></div></section>
+
+<section class="card">
+  <h2>128 站县级路线</h2>
+  <input type="search" id="q" placeholder="搜省份、城市、县或建筑…" aria-label="搜索站点">
+  <div id="stops"></div>
+</section>
+
+<footer>花muse卷在路上 · 每天上午寄一张明信片回家</footer>
+</div>
+<script>
+const VEH={"轮渡":"⛴️","高铁":"🚄","绿皮火车":"🚂","大巴":"🚌","自行车":"🚲","电动车":"🛵","飞机":"✈️","竹筏":"🛶","缆车":"🚠","热气球":"🎈","骆驼":"🐫","骑马":"🐎","步行":"🚶","摩托车":"🏍️","房车":"🚐","渡轮":"⛴️"};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const place=s=>`${s.province} · ${s.city} · ${s.county}`;
+const fmtDur=m=>m>=60?`${Math.floor(m/60)} 小时${m%60?` ${m%60} 分`:""}`:`${m} 分钟`;
+let DATA=null;
+fetch("data.json").then(r=>r.json()).then(d=>{DATA=d;render(d)}).catch(e=>{
+  document.getElementById("todayBody").textContent="明信片暂时打不开，请稍后再来。";console.error(e);});
+
+function render(d){
+  const done=new Set(d.postcards.map(p=>p.stopIndex));
+  const last=d.postcards[d.postcards.length-1];
+  if(last){
+    const fest=last.festival?` <span class="badge">${esc(last.festival.icon||"")} ${esc(last.festival.name)}</span>`:"";
+    document.getElementById("todayBody").innerHTML=`
+      ${last.image?`<img src="${esc(last.image)}" alt="${esc(last.city)}${esc(last.landmark)}合照">`:""}
+      <p class="meta">${esc(last.date)} · ${esc(place(last))} · ${esc(last.landmark)}${fest}</p>
+      <p class="diary">${esc(last.diary)}</p>
+      ${last.fact?`<p class="meta">小知识：${esc(last.fact)}</p>`:""}
+      ${last.souvenir?`<p class="meta">带回的礼物：${esc(last.souvenir)}</p>`:""}`;
+    document.getElementById("legsTitle").textContent=`交通换乘链 · 到${last.city}这一段`;
+    document.getElementById("legs").innerHTML=(last.legs||[]).map(l=>`
+      <li><span class="veh">${VEH[l.vehicle]||"🧭"}</span><div><b>${esc(l.vehicle)}</b> ${esc(l.from)} → ${esc(l.to)}
+      <small>${esc(l.distanceKm)} 公里 · 约 ${fmtDur(l.durationMin)}</small></div></li>`).join("");
+  }
+  const p=d.progress,pct=Math.round(p.visitedStops/p.totalStops*100);
+  document.getElementById("progress").innerHTML=`
+    <div class="progressbar"><i style="width:${pct}%"></i></div>
+    <p class="meta">已走 ${p.visitedStops} / ${p.totalStops} 站（${pct}%）${d.nextHint?` · 下一站悬念：${esc(d.nextHint)}`:""}</p>
+    <div class="stats">
+      <div class="stat"><b>${p.visitedStops}</b><span>已到达站点</span></div>
+      <div class="stat"><b>${p.visitedProvinces.length} / ${p.totalProvinces}</b><span>已点亮省级地区</span></div>
+      <div class="stat"><b>${d.postcards.length}</b><span>明信片</span></div>
+    </div>`;
+  drawMap(d,done);
+  document.getElementById("album").innerHTML=d.postcards.slice().reverse().map(p=>`
+    <figure>${p.image?`<img loading="lazy" src="${esc(p.image)}" alt="${esc(p.city)}${esc(p.landmark)}">`:""}
+    <figcaption>${esc(p.date)} ${esc(place(p))} · ${esc(p.landmark)}</figcaption></figure>`).join("")||"<p class=meta>相册还空着。</p>";
+  const stopsEl=document.getElementById("stops");
+  const drawStops=q=>{
+    stopsEl.innerHTML=d.routeStops.filter(s=>!q||place(s).includes(q)||s.landmark.includes(q)).map(s=>`
+    <div class="stop"><span class="dot" style="background:${esc(s.color||"#FFC93C")}"></span>
+      <div class="grow"><span class="${done.has(s.stopIndex)?"done":""}">${s.stopIndex+1}. ${esc(place(s))} · ${esc(s.landmark)}</span>
+      <small>${VEH[s.transport]||"🧭"} ${esc(s.transport)} · ${esc(s.distanceKm)} 公里 · 约 ${fmtDur(s.durationMin)}${done.has(s.stopIndex)?" · 已到达 ✓":""}</small>
+      <details><summary>看这一段怎么换乘</summary><ul class="legs">${(s.legs||[]).map(l=>`
+        <li><span class="veh">${VEH[l.vehicle]||"🧭"}</span><div><b>${esc(l.vehicle)}</b> ${esc(l.from)} → ${esc(l.to)}
+        <small>${esc(l.distanceKm)} 公里 · 约 ${fmtDur(l.durationMin)}</small></div></li>`).join("")}</ul></details>
+      </div></div>`).join("")||"<p class=meta>没有找到这样的站点。</p>";
+  };
+  drawStops("");
+  document.getElementById("q").addEventListener("input",e=>drawStops(e.target.value.trim()));
+}
+function drawMap(d,done){
+  const svg=document.getElementById("map");
+  const X=lng=>40+(lng-73)/(136-73)*720, Y=lat=>520-(lat-17)/(54-17)*480;
+  let g="";
+  for(let lng=80;lng<=130;lng+=10)g+=`<line x1="${X(lng)}" y1="40" x2="${X(lng)}" y2="520" stroke="#fff" stroke-width="1"/><text x="${X(lng)+3}" y="536" font-size="11" fill="#6B6353">${lng}°E</text>`;
+  for(let lat=20;lat<=50;lat+=10)g+=`<line x1="40" y1="${Y(lat)}" x2="760" y2="${Y(lat)}" stroke="#fff" stroke-width="1"/><text x="6" y="${Y(lat)+4}" font-size="11" fill="#6B6353">${lat}°N</text>`;
+  const pts=d.routeStops.map(s=>[X(s.lng),Y(s.lat)]);
+  const cur=Math.max(...d.postcards.map(p=>p.stopIndex),0);
+  const line=(a,b,style)=>a.length>1?`<polyline points="${a.map(p=>p.join(",")).join(" ")}" fill="none" ${style}/>`:"";
+  g+=line(pts.slice(cur),null,`stroke="#B9A888" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"`);
+  g+=line(pts.slice(0,cur+1),null,`stroke="#FF7A66" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`);
+  g+=d.routeStops.map((s,i)=>`<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="${i===cur?9:done.has(i)?6:4}" fill="${i===cur?"#FFC93C":done.has(i)?"#FF7A66":"#fff"}" stroke="#26221A" stroke-width="${i===cur?2.5:1.2}"><title>${esc(place(s))} · ${esc(s.landmark)}</title></circle>`).join("");
+  const c=d.routeStops[cur];
+  if(c)g+=`<text x="${pts[cur][0]+14}" y="${pts[cur][1]-10}" font-size="15" font-weight="700" fill="#26221A">🐱 ${esc(c.city)}</text>`;
+  svg.innerHTML=g;
+}
+</script>
+</body>
+</html>
