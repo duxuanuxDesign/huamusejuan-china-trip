@@ -2,12 +2,12 @@
 
 纯静态网站，无构建步骤，部署在 GitHub Pages（仓库 `duxuanuxDesign/huamusejuan-china-trip`，`main` 分支根目录）。公网地址：https://duxuanuxdesign.github.io/huamusejuan-china-trip/ 。所有路径均为相对路径。
 
-环球路线共 139 站，覆盖六大洲、78 个国家，每站一个世界著名城市与标志性建筑，从上海出发、最终回到上海。之前的中国篇 5 站（上海东方明珠、苏州周庄、苏州拙政园、无锡鼋头渚、南京中山陵）保留为纪念。
+环球路线共 365 站，覆盖六大洲、152 个国家和地区，一天一站走满一整年，每站一个世界著名城市与标志性建筑，从上海出发、最终回到上海。之前的中国篇 5 站（上海东方明珠、苏州周庄、苏州拙政园、无锡鼋头渚、南京中山陵）保留为纪念。
 
 ## 文件
 
-- `index.html` — 页面（最近明信片、环球进度、世界路线图、换乘链、环球相册、中国篇纪念、139 站环球路线、嘉宾报名按钮与 Tally 弹窗），运行时读取 `data.json`
-- `data.json` — 全部数据：`title`/`subtitle`、`progress` 环球进度（`worldVisited`/`worldStops`、已点亮大洲与国家、中国篇站数）、`nextHint`、`festivalToday`、`postcards` 已到达明信片、`routeStops` 全部站点（中国篇 5 站 + 环球 139 站，含 `chapter`/`chapterIndex`/`continent`/`country`/`city`/`area`、坐标与每段换乘链 `legs`）。明信片图片以压缩后的 data URI 内嵌在 `image` 字段（推送只能传文本）。
+- `index.html` — 页面（最近明信片、环球进度、世界路线图、换乘链、环球相册、中国篇纪念、365 站环球路线、嘉宾报名按钮与 Tally 弹窗），运行时读取 `data.json`
+- `data.json` — 全部数据：`title`/`subtitle`、`progress` 环球进度（`worldVisited`/`worldStops`、已点亮大洲与国家、中国篇站数）、`nextHint`、`festivalToday`、`postcards` 已到达明信片、`routeStops` 全部站点（中国篇 5 站 + 环球 365 站，含 `chapter`/`chapterIndex`/`continent`/`country`/`city`/`area`、坐标与每段换乘链 `legs`）。明信片图片以压缩后的 data URI 内嵌在 `image` 字段（推送只能传文本）。新合照为竖版 3:4 海报风格（上约 62% 照片、下约 38% 近黑信息区），页面按 3:4 完整展示、不裁切。
 
 ## 每日更新步骤（自动任务执行）
 
