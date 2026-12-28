@@ -1,24 +1,22 @@
-# 小花卷环游中国 · 公网版
+# 小花卷环游世界 · 公网版
 
-纯静态网站，无构建步骤，可直接部署到 GitHub Pages（仓库 Settings → Pages → 选择分支根目录或 `/docs`，把本目录内容放进去即可）。所有路径均为相对路径。
+纯静态网站，无构建步骤，部署在 GitHub Pages（仓库 `duxuanuxDesign/huamusejuan-china-trip`，`main` 分支根目录）。公网地址：https://duxuanuxdesign.github.io/huamusejuan-china-trip/ 。所有路径均为相对路径。
+
+环球路线共 139 站，覆盖六大洲、78 个国家，每站一个世界著名城市与标志性建筑，从上海出发、最终回到上海。之前的中国篇 5 站（上海东方明珠、苏州周庄、苏州拙政园、无锡鼋头渚、南京中山陵）保留为纪念。
 
 ## 文件
 
-- `index.html` — 页面（今日明信片、地图路径、换乘链、相册、128 站路线），运行时读取 `data.json`
-- `data.json` — 全部数据：`progress` 进度、`postcards` 已到达明信片、`routeStops` 128 个县级站点（含坐标与每段换乘链 `legs`）
-- `assets/` — 明信片图片
+- `index.html` — 页面（最近明信片、环球进度、世界路线图、换乘链、环球相册、中国篇纪念、139 站环球路线、嘉宾报名按钮与 Tally 弹窗），运行时读取 `data.json`
+- `data.json` — 全部数据：`title`/`subtitle`、`progress` 环球进度（`worldVisited`/`worldStops`、已点亮大洲与国家、中国篇站数）、`nextHint`、`festivalToday`、`postcards` 已到达明信片、`routeStops` 全部站点（中国篇 5 站 + 环球 139 站，含 `chapter`/`chapterIndex`/`continent`/`country`/`city`/`area`、坐标与每段换乘链 `legs`）。明信片图片以压缩后的 data URI 内嵌在 `image` 字段（推送只能传文本）。
 
 ## 每日更新步骤（自动任务执行）
 
-1. 把当天合照图片放入 `assets/`，命名 `YYYY-MM-DD-<城市拼音>.webp`（如 `2026-12-25-kunshan.webp`）。
-2. 更新 `data.json`：
-   - 在 `postcards` 数组末尾追加当天明信片对象（字段与已有条目一致：`stopIndex`、`date`、`province`、`city`、`county`、`landmark`、`lat`、`lng`、`transport`、`legs`、`diary`、`fact`、`souvenir`、`festival`、`color`，以及 `image: "assets/<文件名>"`）。站点信息从 `routeStops[stopIndex]` 复制，不要改路线数据。
-   - 更新 `progress.visitedStops`、`progress.visitedCounties`，把新省份加入 `progress.visitedProvinces`（如有）。
-   - 更新 `updatedAt` 为当天日期，`nextHint` 为下一站悬念提示。
-3. 校验：`python3 -m json.tool data.json > /dev/null` 确认 JSON 合法；确认 `image` 路径文件存在。
-4. 提交并推送到 GitHub 仓库，GitHub Pages 会自动发布，公网版即完成当天更新。
+1. 调用空间 `hua-musejuan-huan-you-zhong-guo` 的 `getState` 动作拿到最新全部数据，按现有 `data.json` 字段结构重写（`title` 为「小花卷环游世界」），不要编造站点。
+2. 每张明信片的 `image` 写成压缩后的 data URI（最长边 1000px、WebP 质量约 78）；历史明信片已有 data URI 的保留复用，不要丢失（中国篇 5 张永久保留）。
+3. 校验：`python3 -m json.tool data.json > /dev/null` 确认 JSON 合法；明信片数与环球进度一致。
+4. 用 `/opt/hatch/bin/github push-files` 只推送 `data.json`（owner=`duxuanuxDesign`，repo=`huamusejuan-china-trip`，branch=`main`），把新 commit SHA 追加记录到部署目录同级的 `china-trip-deploy.muse-github-snapshot-sync.json`，等约一分钟后打开公网地址验证。
 
 ## 说明
 
-- 地图为经纬度投影自绘 SVG（无外部瓦片依赖，中国大陆可直接打开），标记按 `routeStops` 真实坐标绘制；已走实线、未来虚线、当前位置大标记。
-- 路线共 128 站，覆盖全部 34 个省级地区，站点粒度到县/县级市/自治县/市辖区。
+- 地图为经纬度投影自绘 SVG 世界路线图（无外部瓦片依赖，中国大陆可直接打开），标记按 `routeStops` 真实坐标绘制；已走实线、未来虚线、当前位置大标记，跨日期变更线的路段自动断开。
+- 嘉宾报名：页面顶部「🐾 我要一起旅行」按钮打开 Tally 表单 https://tally.so/r/2jr78M 弹窗，访客上传宠物/形象照片与邮箱，次日入镜并接收每日合影邮件。
